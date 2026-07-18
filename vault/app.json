@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Vault",
+    "slug": "vault",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "vault",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#0B6E66"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.vault.demobank"
+    },
+    "android": {
+      "package": "com.vault.demobank",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B6E66",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}

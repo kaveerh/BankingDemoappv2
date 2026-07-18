@@ -1,0 +1,199 @@
+Issue Type,Summary,Description,Priority,Story Points,Epic Name,Epic Link,Labels
+Epic,Epic: Project Foundation & Design System,"Scaffold the Android project (Kotlin, Jetpack Compose, Material 3, Hilt, Room, Navigation Compose) and build the shared design system enforcing rubric R1/R4: single icon family, consistent VaultTopAppBar, vertical-only scrolling rules.",High,,VAULT-FOUNDATION,,"foundation,android"
+Epic,Epic: Home & Landing Page,"Landing page scoring 5/5 on Icon Design + Landing Page rubric: max 8 quick-action tiles above the fold, account cards with copy-clean account numbers, clear labels, no truncation.",High,,VAULT-HOME,,"landing-page,rubric-R1"
+Epic,Epic: Authentication & Security,"Biometric-first login with PIN fallback, inline biometric confirmation in payment flows (no separate auth screens), device lockout.",High,,VAULT-AUTH,,security
+Epic,Epic: Payment Journeys,All money-movement flows. Existing-beneficiary payment must complete in 4 screens max (rubric R3 benchmark of 5). Intuitive Who-HowMuch-Confirm-Done pattern (rubric R2).,High,,VAULT-PAY,,"payments,rubric-R2,rubric-R3"
+Epic,Epic: Card Management (Bleeding Edge),"Card freeze toggle, CVV cycling, virtual cards, granular channel controls and limits - the innovative features that earn 5/5 on rubric R5.",High,,VAULT-CARDS,,"cards,rubric-R5"
+Epic,"Epic: Innovative Payments (QR, Links, Cardless)","QR pay, shareable payment links, cardless cash withdrawal, spend insights.",High,,VAULT-EDGE,,"rubric-R5,innovation"
+Epic,"Epic: Inbox, Statements & Documents","Notifications, statements and proof of payment with human-readable file naming (Payment Advice - {Beneficiary} - {Date}.pdf) and no document passwords.",High,,VAULT-DOCS,,documents
+Epic,Epic: Quality Gates & Demo Readiness,"Automated UI tests enforcing rubric constraints (screen counts, tile counts, scroll direction, header consistency), demo seed data and demo script.",High,,VAULT-QA,,"quality,demo"
+Story,Scaffold multi-module Android project,"Create single-Activity Compose project. Modules: :app, :core:designsystem, :core:data, :feature:home, :feature:pay, :feature:cards, :feature:inbox, :feature:profile. Hilt DI, Navigation Compose type-safe routes, version catalog, CI build.
+
+AC:
+- Project builds and runs empty shell on API 28+
+- Detekt + ktlint configured",Highest,5,,VAULT-FOUNDATION,foundation
+Story,Build Material 3 theme and design tokens,"Brand seed #0B6E66, accent #F2740D, dark theme default + light theme. Roboto Flex type scale (Title 22sp, Body 16sp, Label 14sp). Spacing tokens 16dp margins / 12dp card gaps.
+
+AC:
+- Theme switch works
+- All tokens exposed from :core:designsystem only",High,3,,VAULT-FOUNDATION,design-system
+Story,Create VaultTopAppBar and core components,"Single reusable app bar (title, back, optional action) used on 100% of screens; PrimaryTile (quick action), AccountCard, ListRow, AmountKeypad, SummaryCard, SuccessAnimation components.
+
+AC:
+- Custom lint rule fails build if a screen does not use VaultTopAppBar
+- Tile label never wraps/truncates at fontScale 1.3",High,8,,VAULT-FOUNDATION,"design-system,rubric-R1"
+Story,Build FakeBankApi and Room mock data layer,"Room entities: Account, Beneficiary, Transaction, Card, Notification. FakeBankApi with 300-600ms latency and simulated failures (insufficient funds, network error). Seed realistic demo data.
+
+AC:
+- Repository layer exposes Flows
+- Failure modes can be triggered via debug menu",High,8,,VAULT-FOUNDATION,data
+Story,Bottom navigation shell (5 destinations),"Material 3 NavigationBar: Home, Pay, Cards, Inbox, Profile. Fade-through transition between tabs; shared-axis X inside flows. Max menu depth of 2 enforced in navigation graph.
+
+AC:
+- State preserved per tab
+- Back from any tab root exits app with confirmation",High,5,,VAULT-FOUNDATION,"navigation,rubric-R4"
+Story,Biometric login with PIN fallback,"BIOMETRIC_STRONG prompt on launch; device-credential fallback; 5-attempt lockout with cooldown.
+
+AC:
+- Cold start to Home in under 3s after auth
+- Lockout state persisted",Highest,5,,VAULT-AUTH,security
+Story,Inline biometric confirmation for payments,"Biometric prompt fires on the Confirm screen itself - no separate auth screen is added to any flow (protects 4-screen budget, rubric R3).
+
+AC:
+- Payment confirm triggers prompt in-place
+- Cancel returns to confirm screen with state intact",High,3,,VAULT-AUTH,"security,rubric-R3"
+Story,Home screen layout with 8 quick-action tiles,"4x2 grid: Pay, Transfer, Buy Airtime, QR Pay, Cards, Statements, Cardless Cash, Help. 24dp outlined Material Symbols, one/two-word labels.
+
+AC:
+- All 8 tiles + one account card visible without scrolling on 1080x2400 at default font scale
+- Touch targets >=48dp
+- No horizontal scrolling on screen (rubric R4)",Highest,5,,VAULT-HOME,"rubric-R1,landing-page"
+Story,Account cards with balance and copy-clean account number,"Account card stack (page-snapped pager with dots). Shows nickname, masked number, available balance with tap-to-hide. Copy icon places digits-only zero-stripped account number on clipboard.
+
+AC:
+- Copied value contains no leading zeros, spaces or dashes
+- Snackbar confirms copy
+- Balance visibility preference persisted",High,5,,VAULT-HOME,rubric-R1
+Story,Detailed balance and transaction history,"Account detail screen: detailed balance breakdown (available vs pending vs holds), searchable + filterable transaction list, Pay Again action on payment rows deep-linking to Amount screen with prefills.
+
+AC:
+- Search returns results <200ms on seed data
+- Pay Again reaches Success in 3 screens",High,8,,VAULT-HOME,accounts
+Story,Spend insights strip (collapsed),"Month-to-date category spend mini bar on Home, collapsed by default, expandable inline without leaving Home.
+
+AC:
+- Collapsed by default
+- Expansion does not introduce horizontal scrolling",Low,3,,VAULT-HOME,rubric-R5
+Story,Pay hub screen,"Five list rows with one-line descriptions: Pay Beneficiary, Pay Someone New, Scan QR, Send Payment Link, Cardless Cash. Home Pay tile deep-links straight to beneficiary selection (skips hub).
+
+AC:
+- Hub is a simple vertical list (no grid)
+- Deep link from Home verified",High,3,,VAULT-PAY,rubric-R2
+Story,P1: Beneficiary selection screen,"Search auto-focused, top-3 recents, then A-Z list. Single tap proceeds.
+
+AC:
+- Keyboard opens automatically
+- Recents ordered by last payment date",Highest,5,,VAULT-PAY,rubric-R3
+Story,P2: Amount and reference screen,"From-account selector defaulting to primary, amount keypad, their-reference prefilled from last payment, my-reference prefilled with beneficiary name, inline real-time balance check.
+
+AC:
+- Insufficient funds shown inline without leaving screen
+- All prefills editable",Highest,5,,VAULT-PAY,rubric-R3
+Story,P3: Confirm screen with inline biometric,"Summary card: who, how much, from, when, fees shown explicitly (R0.00 if free). Biometric fires here.
+
+AC:
+- No additional screen between confirm and success
+- Failure states (declined, network) handled inline with retry",Highest,5,,VAULT-PAY,rubric-R3
+Story,P4: Success screen with Payment Advice share,"Check animation (Lottie <=120KB), amount, Share Payment Advice button generating PDF named 'Payment Advice - {Beneficiary} - {yyyy-MM-dd}.pdf', Done returns Home.
+
+AC:
+- Filename matches pattern exactly
+- PDF opens in system viewer with no password",High,5,,VAULT-PAY,"rubric-R3,documents"
+Story,Pay someone new (B0 capture screen),"Single capture screen: name, account number, bank auto-detected from account prefix, save-beneficiary toggle. Joins P2-P3-P4.
+
+AC:
+- Total flow is 5 screens or fewer
+- Bank auto-detect covers seeded bank prefixes",High,5,,VAULT-PAY,rubric-R3
+Story,Transfer between own accounts,"3-screen flow: from/to + amount on one screen, confirm with inline biometric, success.
+
+AC:
+- Completes in 3 screens
+- Balances update immediately on both accounts",High,5,,VAULT-PAY,rubric-R2
+Story,Buy airtime and data,"Provider auto-detect from mobile number prefix, recent numbers, bundle picker. 4 screens max.
+
+AC:
+- Provider detected for seeded prefixes
+- Recents shown first",Medium,5,,VAULT-PAY,rubric-R2
+Story,Scheduled and recurring payments,"Optional 'when' field on P2 (defaults Now): once-off future date or recurring (weekly/monthly with end). Manage scheduled list under account detail.
+
+AC:
+- Adding schedule adds zero extra screens
+- Scheduled items can be edited and cancelled",Medium,8,,VAULT-PAY,payments
+Story,Debit order management,"View active debit orders per account, detail view, dispute action with reason picker.
+
+AC:
+- Dispute confirmation in 3 screens
+- Status reflected in list",Low,5,,VAULT-PAY,payments
+Story,Card list and card detail with flip animation,"Card visuals (front), tap to flip revealing card number, expiry and dynamic CVV.
+
+AC:
+- Flip is 60fps on mid-range device
+- Numbers hidden until biometric within session",High,5,,VAULT-CARDS,rubric-R5
+Story,Card freeze/unfreeze toggle,"Single prominent switch on card detail; instant, reversible; snackbar with Undo.
+
+AC:
+- State change reflected in under 1s
+- Frozen card blocks simulated transactions in FakeBankApi",Highest,3,,VAULT-CARDS,rubric-R5
+Story,CVV cycling,"Dynamic CVV rotating every 5 minutes with countdown ring and 'CVV rotates in mm:ss' label.
+
+AC:
+- Countdown accurate and survives recomposition
+- New CVV generated on cycle and on demand",High,5,,VAULT-CARDS,rubric-R5
+Story,Virtual cards,"Create virtual card in one tap: name it, set per-card limit, ready in <3s. One-tap kill/delete.
+
+AC:
+- Unlimited virtual cards supported in demo
+- Killed card immediately declined by FakeBankApi",High,8,,VAULT-CARDS,rubric-R5
+Story,Granular card channel controls and limits,"Toggles: online purchases, international, ATM, tap-to-pay. Per-card spend limit slider + numeric entry.
+
+AC:
+- Each toggle independently enforced in FakeBankApi
+- Limit breach produces inline decline message",Medium,5,,VAULT-CARDS,rubric-R5
+Story,QR pay,"Scan mock merchant QR (SnapScan/Zapper-style payload), amount confirm with inline biometric, success. 3 screens from camera.
+
+AC:
+- Camera permission flow handled gracefully
+- Invalid QR shows inline error",High,8,,VAULT-EDGE,rubric-R5
+Story,Payment links,"Generate shareable request link with amount + reference; share sheet; track status (pending/paid) in Inbox.
+
+AC:
+- Link created in 2 screens
+- Status updates simulated by FakeBankApi",Medium,5,,VAULT-EDGE,rubric-R5
+Story,Cardless cash withdrawal,"Amount, confirm with inline biometric, display one-time withdrawal code + QR with expiry timer. 3 screens.
+
+AC:
+- Code expires visually after timer
+- Reuse blocked",Medium,5,,VAULT-EDGE,rubric-R5
+Story,Real-time transaction notifications,"Local push notification per transaction (payments, card use, debit orders). Tapping opens the relevant transaction.
+
+AC:
+- Notification within 2s of simulated transaction
+- Deep link lands on correct detail",High,5,,VAULT-DOCS,notifications
+Story,Inbox with notification history,"Chronological inbox; unread badges on bottom nav; single-thread support chat retaining full history.
+
+AC:
+- Read state persisted
+- Support thread never splits into multiple threads",Medium,5,,VAULT-DOCS,documents
+Story,"Statements with human file naming, no passwords","Monthly statements list; opens in-app PDF viewer directly behind session biometric (no document password). Download/share names file 'Statement - {Account nickname} - {Month yyyy}.pdf'.
+
+AC:
+- Filename matches pattern
+- PDF opens with zero password prompts",High,5,,VAULT-DOCS,documents
+Story,Proof of payment generation,"Payment Advice PDF generator used by Success screen and transaction history rows.
+
+AC:
+- Contains payer, payee, amount, date, reference
+- Filename 'Payment Advice - {Beneficiary} - {yyyy-MM-dd}.pdf'",High,5,,VAULT-DOCS,documents
+Story,"Profile, limits and device management","Biometric toggle, change PIN, daily limits, registered devices list, support contact options.
+
+AC:
+- Limit changes require biometric
+- All rows reachable in max depth 2",Low,5,,VAULT-DOCS,settings
+Story,UI test: payment flow screen budget,"Compose UI test asserting existing-beneficiary payment completes in <=4 screens and new-beneficiary in <=5 (rubric R3).
+
+AC:
+- Test counts NavController destinations during flow
+- CI fails if budget exceeded",High,3,,VAULT-QA,"rubric-R3,testing"
+Story,UI test: landing page rubric assertions,"Tests: exactly 8 quick-action tiles visible without scroll on 1080x2400 reference; no truncated labels at fontScale 1.3 (rubric R1).
+
+AC:
+- Runs on CI emulator matrix",High,3,,VAULT-QA,"rubric-R1,testing"
+Story,UI test + lint: scrolling and header consistency,"Assert no LazyRow outside the account card pager; every screen hosts VaultTopAppBar (rubric R4 and header consistency).
+
+AC:
+- Custom lint rules block merge on violation",Medium,5,,VAULT-QA,"rubric-R4,testing"
+Story,Demo seed data and demo script build,"Seed believable accounts, 6 beneficiaries, 90 days of transactions, 2 cards. Implement the 5-step evaluator demo script as an internal checklist screen (debug build only).
+
+AC:
+- Fresh install lands in fully populated demo state
+- Demo reset action in debug menu",High,5,,VAULT-QA,demo
