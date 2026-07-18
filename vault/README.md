@@ -35,6 +35,50 @@ and the app has been **run and screenshotted at runtime on both**:
 ### Demo login
 - Tap the fingerprint to sign in (simulated biometric), **or** "Use PIN instead" → PIN **1234**.
 
+## Release builds (artifacts)
+
+Binaries are published to [GitHub Releases](https://github.com/kaveerh/BankingDemoappv2/releases),
+not committed to git (an APK is ~84 MB).
+
+### Android — available ✅
+
+[`vault-v1.0.0-android-release.apk`](https://github.com/kaveerh/BankingDemoappv2/releases/tag/v1.0.0)
+— standalone release build with the JS bundle embedded, so it runs with no Metro server.
+
+```bash
+npx expo prebuild --platform android
+cd android
+ANDROID_HOME="$HOME/Library/Android/sdk" \
+JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
+  ./gradlew assembleRelease
+# -> android/app/build/outputs/apk/release/app-release.apk
+```
+
+Use the **Android Studio JBR (JDK 21)**, not a Homebrew JDK 26 — Gradle does not support 26.
+The APK is signed with the debug keystore, which is fine for demos but not Play Store distribution.
+
+### iOS — blocked ❌
+
+No iOS binary is published. Two independent blockers, neither of them fixable in app code:
+
+1. **No code-signing identity** on the build machine (`security find-identity` → 0 valid identities),
+   so an installable device `.ipa` cannot be produced locally.
+2. **`expo-modules-jsi@57.0.3` does not compile against Swift 6.2.1 / Xcode 26.1.1.** It uses
+   `weak let`, which this toolchain rejects in *both* Swift 5 and Swift 6 language modes
+   (`'weak' must be a mutable variable`), plus further incompatibilities in `JavaScriptCodable+Date.swift`.
+   57.0.3 is the latest published version — there is no upstream fix yet.
+
+Patching the vendored sources by hand was attempted and abandoned deliberately: it turns into
+whack-a-mole inside the JSI bridge, and a binary built from unvalidated edits to that layer isn't
+trustworthy enough to ship.
+
+**Recommended path:** [EAS Build](https://docs.expo.dev/build/setup/) — `eas build -p ios` — which
+uses a toolchain pinned to Expo SDK 57 and manages signing. Alternatively wait for an
+`expo-modules-jsi` release that supports Swift 6.2, or build with an older Xcode (26.0).
+
+The iOS app itself is not broken — it runs fine in Expo Go on the iOS Simulator; only the *compiled
+standalone binary* is blocked.
+
 ## What's implemented (spec ↔ code)
 
 | Spec | Screen / file |
